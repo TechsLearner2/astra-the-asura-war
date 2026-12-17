@@ -165,8 +165,9 @@ button:active{transform:translateY(1px)}
 .card:hover{border-color:#ffe3a3;background:#3a2b36}
 .card b{font-size:17px;color:#ffe1a0}.card p{font-size:10px;line-height:1.5;color:#c5b8c7}
 #mobile{position:fixed;inset:0;display:none;pointer-events:none;z-index:5}
-.pad{position:absolute;bottom:20px;width:var(--pad);height:var(--pad);border-radius:50%;border:1px solid #ffe0a055;background:#20162988;pointer-events:auto;touch-action:none}
-#leftPad{left:18px}#rightPad{right:18px}
+.pad{position:absolute;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:var(--pad);height:var(--pad);border-radius:50%;border:1px solid #ffe0a055;background:#20162988;pointer-events:auto;touch-action:none}
+#leftPad{left:max(18px,env(safe-area-inset-left,0px))}#rightPad{right:max(18px,env(safe-area-inset-right,0px))}
+button:focus-visible,.card:focus-visible{outline:3px solid #fff0a6;outline-offset:3px}
 .knob{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:#ffe0a044;border:1px solid #fff0b5}
 #pauseBtn{position:absolute;left:14px;bottom:calc(128px + env(safe-area-inset-bottom,0px));pointer-events:auto;padding:10px 14px}
 #dashBtn{position:absolute;right:26px;bottom:calc(128px + env(safe-area-inset-bottom,0px));pointer-events:auto;padding:10px 12px;font-size:10px}
@@ -837,7 +838,7 @@ body.lefty #leftPad{left:auto!important;right:14px!important}body.lefty #rightPa
 </div></div>
 <button id="ultBtn" class="weapon">ULTIMATE</button>
 <div id="story"><div id="sArt"></div><button id="sSkip" class="weapon">SKIP ▸▸</button><div id="sCard"></div><div id="sBox"><div id="sT"></div><div id="sL"></div><div id="sHint">tap to continue</div></div></div>
-<div class="overlay" id="pauseOv" style="display:none"><div class="panel" style="text-align:center"><h2>PAUSED</h2><p><button class="weapon" id="autoBtn"></button> <button class="weapon" id="hapBtn"></button></p><p><button class="weapon" id="musBtn"></button> <button class="weapon" id="mantBtn"></button></p><p>MUSIC VOLUME<br><input id="volR" type="range" min="0" max="100" value="100" style="width:70%"></p><p><button class="weapon" id="lefBtn"></button> <button class="weapon" id="perfBtn"></button> <button class="weapon" id="fsBtn">FULLSCREEN</button></p>
+<div class="overlay" id="pauseOv" style="display:none"><div class="panel" style="text-align:center"><h2>PAUSED</h2><p><button class="weapon" id="autoBtn"></button> <button class="weapon" id="hapBtn"></button></p><p><button class="weapon" id="musBtn"></button> <button class="weapon" id="mantBtn"></button></p><p>MUSIC VOLUME<br><input id="volR" type="range" min="0" max="100" value="100" style="width:70%"></p><p><button class="weapon" id="lefBtn"></button> <button class="weapon" id="perfBtn"></button> <button class="weapon" id="motionBtn"></button> <button class="weapon" id="fsBtn">FULLSCREEN</button></p>
 <p><button class="weapon" id="howPause">HOW TO PLAY</button> <button class="weapon" id="resumeBtn">RESUME</button></p><p><button class="weapon" id="pauseMainMenu">MAIN MENU</button></p><small>Returning to the menu ends this run. P / Esc also pauses.</small></div></div>
 <div id="vidya" class="overlay" style="display:none"><div class="panel" id="vidyaPanel">
  <div class="kicker">ASTRADHYAYA · THE SCIENCE OF DIVINE WEAPONS</div>
@@ -2833,8 +2834,8 @@ function levelUp(){
  let pool=BO.filter(b=>(BN[b[0]]||0)<b[4]&&b[5]()).map(b=>({b,w:W[b[3]]*(b[0]===cur?3:1)*(lastOffer.includes(b[0])?.25:1)})),picks=[];
  while(picks.length<3&&pool.length){let tot=pool.reduce((a,p)=>a+p.w,0),r=Math.random()*tot,k=0;for(;k<pool.length-1;k++){r-=pool[k].w;if(r<=0)break}picks.push(pool[k].b);pool.splice(k,1)}
  lastOffer=picks.map(b=>b[0]);$('upgradeCards').innerHTML='';
- picks.forEach((b,i)=>{const el=document.createElement('div'),n=BN[b[0]]||0;el.className='card '+b[3];el.innerHTML='<div class="kicker">'+{c:'COMMON',r:'RARE',e:'EPIC'}[b[3]]+(b[4]>1?' · LV '+(n+1)+'/'+b[4]:' · ONE-TIME')+'</div><b>'+b[1]+'</b><p>'+b[2]+'</p><div class="cardKey">'+(i+1)+'</div>';
-  el.onclick=()=>{BN[b[0]]=n+1;b[6]();paused=false;$('upgrade').style.display='none';advanceQueuedScreens();toast(b[1]);sound(850,.18,'triangle',.04)};$('upgradeCards').appendChild(el)});
+ picks.forEach((b,i)=>{const el=document.createElement('div'),n=BN[b[0]]||0;el.className='card '+b[3];el.tabIndex=0;el.setAttribute('role','button');el.innerHTML='<div class="kicker">'+{c:'COMMON',r:'RARE',e:'EPIC'}[b[3]]+(b[4]>1?' · LV '+(n+1)+'/'+b[4]:' · ONE-TIME')+'</div><b>'+b[1]+'</b><p>'+b[2]+'</p><div class="cardKey">'+(i+1)+'</div>';
+  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};el.onclick=()=>{BN[b[0]]=n+1;b[6]();paused=false;$('upgrade').style.display='none';advanceQueuedScreens();toast(b[1]);sound(850,.18,'triangle',.04)};$('upgradeCards').appendChild(el)});
  $('upgrade').style.display='grid';sound(440,.3,'sine',.04)}
 let NETGHOST=false;
 function update(dt){
@@ -2889,8 +2890,8 @@ function update(dt){
  if(e.heal){for(const q of asuras)if(q!==e&&dist(q,e)<160&&q.hp<q.max)q.hp=Math.min(q.max,q.hp+4*dt);if(Math.random()<dt*2)burst(e.x,e.y-12,'#7dffa8',1,30)}
  if(tSh>0&&!e.fly){const R=205+e.r,aa=Math.atan2(e.y-map.temple.y,e.x-map.temple.x);if(dist(e,map.temple)<R){e.x=map.temple.x+Math.cos(aa)*R;e.y=map.temple.y+Math.sin(aa)*R}}
  e.age=(e.age||0)+dt;e.phase+=dt*3;e.hit=Math.max(0,e.hit-dt);e.slow=Math.max(0,e.slow-dt);if(d<e.r+_tgt.r&&(_tgt===hero?invuln<=0:_tgt.down<=0)){if(_tgt===hero){hero.hp-=(e.brute?22:14)*dt;if(divine?.effect==='shield')hero.hp+=(e.brute?12:8)*dt}else mpHurt(_tgt,(e.brute?22:14)*dt);shake=2}}
- if(boss&&!NETGHOST){const _bt=mpNearestPlayer(boss.x,boss.y);let dx=_bt.x-boss.x,dy=_bt.y-boss.y,d=Math.hypot(dx,dy)||1;let sp=boss.speed;if(boss.pattern==='ten'){let ph=boss.hp<boss.max*.33?2:boss.hp<boss.max*.66?1:0;if(ph>boss.ph){boss.ph=ph;toast(ph===1?'A PERSONA FALLS SILENT':'RAVANA ENRAGED · FINAL PERSONAS');shake=14;ring(boss.x,boss.y,'#ff7182',320);for(let i=0;i<6;i++)spawnAsura()}}if(boss.pattern==='charge'){boss.cd=(boss.cd??3)-dt;boss.st=boss.st||0;if(boss.st===0&&boss.cd<=0){boss.st=1;boss.t=.8}else if(boss.st===1){boss.t-=dt;sp=0;boss.tx=dx/d;boss.ty=dy/d;if(boss.t<=0){boss.st=2;boss.t=.6}}else if(boss.st===2){boss.t-=dt;sp=540;if(boss.t<=0){boss.st=0;boss.cd=4;shake=10;ring(boss.x,boss.y,'#ffb779',200);burst(boss.x,boss.y,'#ffb779',30,240)}}}if(boss.pattern==='blink'){boss.cd=(boss.cd??3)-dt;if(boss.cd<=0){boss.cd=4;ring(boss.x,boss.y,'#b9a2ff',120);burst(boss.x,boss.y,'#b9a2ff',16,200);boss.x=clamp(hero.x+rand(-280,280),100,map.w-100);boss.y=clamp(hero.y+rand(-280,280),100,map.h-100);ring(boss.x,boss.y,'#b9a2ff',170);boss.attack=Math.min(boss.attack,.3)}}
- if(boss.pattern==='stomp'){boss.cd=(boss.cd??3)-dt;if(boss.cd<=0&&!boss.sw){boss.sw=.8;boss.cd=4}if(boss.sw>0){boss.sw-=dt;sp=0;if(boss.sw<=0){boss.sw=0;shake=14;ring(boss.x,boss.y,'#ffd28a',230);burst(boss.x,boss.y,'#ffd28a',34,260);if(dist(boss,hero)<230&&invuln<=0&&divine?.effect!=='shield'){hero.hp-=28;invuln=.6}}}}
+ if(boss&&!NETGHOST){const _bt=mpNearestPlayer(boss.x,boss.y);let dx=_bt.x-boss.x,dy=_bt.y-boss.y,d=Math.hypot(dx,dy)||1;let sp=boss.speed;if(boss.pattern==='ten'){let ph=boss.hp<boss.max*.33?2:boss.hp<boss.max*.66?1:0;if(ph>boss.ph){boss.ph=ph;toast(ph===1?'A PERSONA FALLS SILENT':'RAVANA ENRAGED · FINAL PERSONAS');shake=14;ring(boss.x,boss.y,'#ff7182',320);for(let i=0;i<6;i++)spawnAsura()}}if(boss.pattern==='charge'){boss.cd=(boss.cd??3)-dt;boss.st=boss.st||0;if(boss.st===0&&boss.cd<=0){boss.st=1;boss.t=.8;toast('WARLORD CHARGING · DODGE THE LINE')}else if(boss.st===1){boss.t-=dt;sp=0;boss.tx=dx/d;boss.ty=dy/d;if(boss.t<=0){boss.st=2;boss.t=.6}}else if(boss.st===2){boss.t-=dt;sp=540;if(boss.t<=0){boss.st=0;boss.cd=4;shake=10;ring(boss.x,boss.y,'#ffb779',200);burst(boss.x,boss.y,'#ffb779',30,240)}}}if(boss.pattern==='blink'){boss.cd=(boss.cd??3)-dt;if(boss.cd<=0){boss.cd=4;ring(boss.x,boss.y,'#b9a2ff',120);burst(boss.x,boss.y,'#b9a2ff',16,200);boss.x=clamp(hero.x+rand(-280,280),100,map.w-100);boss.y=clamp(hero.y+rand(-280,280),100,map.h-100);ring(boss.x,boss.y,'#b9a2ff',170);boss.attack=Math.min(boss.attack,.3)}}
+ if(boss.pattern==='stomp'){boss.cd=(boss.cd??3)-dt;if(boss.cd<=0&&!boss.sw){boss.sw=.8;boss.cd=4;toast('WARLORD STOMP · LEAVE THE RED CIRCLE')}if(boss.sw>0){boss.sw-=dt;sp=0;if(boss.sw<=0){boss.sw=0;shake=14;ring(boss.x,boss.y,'#ffd28a',230);burst(boss.x,boss.y,'#ffd28a',34,260);if(dist(boss,hero)<230&&invuln<=0&&divine?.effect!=='shield'){hero.hp-=28;invuln=.6}}}}
  boss.x+=(boss.st===2?boss.tx:dx/d)*sp*dt;boss.y+=(boss.st===2?boss.ty:dy/d)*sp*dt;boss.phase+=dt;boss.hit=Math.max(0,boss.hit-dt);boss.attack-=dt;if(d<boss.r+_bt.r+5&&(_bt===hero?invuln<=0:_bt.down<=0)){const bd=(divine?.effect==='shield'?4:boss.st===2?70:25)*dt;if(_bt===hero)hero.hp-=bd;else mpHurt(_bt,bd);shake=3}if(boss.attack<=0){boss.attack=boss.pattern==='ten'?3.3-boss.ph*.8:2.5;for(let i=0;i<(boss.pattern==='ten'?12+boss.ph*4:8);i++){let a=i*TAU/(boss.pattern==='ten'?12+boss.ph*4:8);shots.push({x:boss.x,y:boss.y,vx:Math.cos(a)*170,vy:Math.sin(a)*170,r:8,life:3,damage:boss.pattern==='ten'?8:10,color:'#ff7c72',kind:'enemy',hit:[]})}burst(boss.x,boss.y,'#ff8b74',10,120)}}
  for(const s of [...shots]){if(!s.enemy&&(s.kind==='serpent'||s.kind==='narayana'||s.seek)&&(!s.delay||(s.delay-=dt)<=0)){let t=asuras.reduce((m,e)=>!m||dist(s,e)<dist(s,m)?e:m,null)||boss;if(t){let a=Math.atan2(t.y-s.y,t.x-s.x),cur=Math.atan2(s.vy,s.vx),df=Math.atan2(Math.sin(a-cur),Math.cos(a-cur)),n=cur+clamp(df,-(s.turn||5)*dt,(s.turn||5)*dt),sp=Math.hypot(s.vx,s.vy);s.vx=Math.cos(n)*sp;s.vy=Math.sin(n)*sp}if(Math.random()<.6)burst(s.x,s.y,s.color,1,25)}(s.tr||(s.tr=[])).push({x:s.x,y:s.y});if(s.tr.length>8)s.tr.shift();s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;if(s.kind==='enemy'||s.enemy){if(dist(s,hero)<hero.r+s.r&&invuln<=0){hero.hp-=s.damage*(divine?.effect==='shield'?.3:1);s.life=0;burst(s.x,s.y,'#ff8b74',8)}else if(mp.p2&&mp.p2.down<=0&&dist(s,mp.p2)<mp.p2.r+s.r){mpHurt(mp.p2,s.damage);s.life=0;burst(s.x,s.y,'#ff8b74',8)}}else{for(const e of [...asuras])if(!s.hit.includes(e)&&dist(s,e)<s.r+e.r){s.hit.push(e);
 /* ONLINE DAMAGE AUTHORITY.
@@ -3554,8 +3555,40 @@ function warlordDetails(n){
  for(let i=0;i<5;i++){const a=.3+i*(Math.PI-.6)/4;_e(Math.cos(a)*9,-61+Math.sin(a)*6,1.1,1.3,i%2?bone:gold)}
  _e(0,-53,1.7,2.2,n==='INDRAJIT'?'#71c4ed':'#cf604c');
 }
+// Text-informed boss art; the existing renderer remains the fallback if an asset fails.
+// Ravana deliberately has no entry: his original artwork and phase cues stay intact.
+const BOSS_SPRITES=Object.create(null);
+for(const name of ['TATAKA','KHARA','MAHISHASURA','MARICHA','KUMBHAKARNA','NARAKASURA','INDRAJIT','SIMHIKA','ATIKAYA','SURPANAKHA','AHIRAVANA']){
+ const img=new Image();img.src='assets/bosses/'+name.toLowerCase()+'.png';BOSS_SPRITES[name]=img;
+}
+// Animate the 2D artwork as a simple cutout rig; these are not 3D models or
+// separately drawn animation frames. Keep the collision and attack timing in update().
+function drawAnimatedBoss(img,b,t){
+ const iw=img.naturalWidth,ih=img.naturalHeight;
+ const scale=Math.min(106/ih,120/iw),pw=iw*scale,ph=ih*scale;
+ const animal=b.name==='MAHISHASURA'||b.name==='MARICHA';
+ const split=animal?.64:.65,sy=Math.round(ih*split),hip=-ph*(1-split);
+ const windup=b.st===1||(b.sw||0)>0,charging=b.st===2;
+ const stride=reduceMotion||windup?0:Math.sin(t*(charging?15:8));
+ const bob=reduceMotion?0:Math.abs(stride)*1.2;
+ // Lower left/right halves pivot in opposite directions, behind the upper body.
+ for(const side of [-1,1]){
+  const sx=side<0?0:Math.floor(iw/2),sw=side<0?Math.floor(iw/2):iw-Math.floor(iw/2);
+  const dx=-pw/2+sx*scale,ww=sw*scale,pivot=side*pw*.19;
+  c.save();c.translate(pivot,hip-bob);c.rotate(side*stride*(animal?.07:.09));
+  c.drawImage(img,sx,sy,sw,ih-sy,dx-pivot,0,ww,(ih-sy)*scale);c.restore();
+ }
+ // Upper body leans during a charge or stomp wind-up and recoils when hit.
+ const lean=reduceMotion?0:(charging?-.11:windup?.07:(b.hit||0)>0?.06:stride*.015);
+ c.save();c.translate(0,hip-bob);c.rotate(lean);
+ c.drawImage(img,0,0,iw,sy,-pw/2,-sy*scale,pw,sy*scale);c.restore();
+}
 function drawBossSprite(b){const t=elapsed,n=b.name,w=t*9,s1=Math.sin(w),fc=hero.x<b.x?-1:1,sc=b.r/16*.5,sw=Math.sin(t*4)*.2;_sw=s1*7;_l1=Math.max(0,Math.cos(w))*3.5;_l2=Math.max(0,-Math.cos(w))*3.5;
  c.save();c.translate(b.x,b.y+46*sc);if(camYaw)c.rotate(camYaw);c.scale(sc*fc,sc*FUH);c.lineCap='round';_e(0,2,30,8,'#0008');
+ const portrait=BOSS_SPRITES[n];
+ if(portrait&&portrait.complete&&portrait.naturalWidth>0){
+  drawAnimatedBoss(portrait,b,t);c.restore();return;
+ }
  if(n==='MARICHA'){const q=w*1.3;for(const [x,p] of [[-14,0],[-8,Math.PI],[10,Math.PI],[16,0]]){const o=Math.sin(q+p)*6;_lm(x,-24,x+o,-3-Math.max(0,Math.cos(q+p))*4,3.4,'#e8c050','#a07a20');_e(x+o,-1,3,2,'#5a3a14')}
   _e(0,-30,26,12,_g(0,-30,26,'#f8d870','#c8941e'));for(let i=0;i<11;i++)_e(-18+i*3.6,-30+Math.sin(i*2.3)*6,1.6,1.6,'#fff6d8');_p([[-26,-34],[-36,-42-Math.sin(t*5)*3],[-28,-28]],'#fff0b8');
   _lm(18,-36,26,-52,7,'#f1c85a','#b88a1e');_e(29,-57,6.4,4.8,_g(29,-57,7,'#f4cf6a','#c89a2a'));_e(34,-56,2.8,2.2,'#ffe9a8');_e(30,-59,1.3,1.3,'#ff3030');_p([[26,-61],[21,-68],[28,-63]],'#e8b84a');_e(29,-63,1.4,1.4,'#7ad0ff');
@@ -4138,7 +4171,7 @@ function draw(){camUpdate();
     ground colour behind everything instead of leaving blank canvas */
  c.fillStyle=(typeof VIL!=='undefined'&&VIL[vi()])?VIL[vi()].g:'#1d2a21';c.fillRect(0,0,W,H);
  if(!hero){c.fillStyle='#100b18';c.fillRect(0,0,W,H);return}
- c.save();if(shake>0)c.translate(rand(-shake,shake),rand(-shake,shake));
+ c.save();if(shake>0&&!reduceMotion)c.translate(rand(-shake,shake),rand(-shake,shake));
  const _z=zoomNow();c.translate(W/2,H/2);c.scale(_z,_z*TILT);c.rotate(-camYaw);c.translate(-camera.x,-camera.y);if(!cityCache||cityCache.v!==vi())buildCache();c.drawImage(cityCache,0,0,map.w,map.h);drawProps();
  // divine zone glow
  if(divine){c.save();const _r=divine.effect==='surya'?430:115;
@@ -4507,7 +4540,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Period'){camYawT+=Math.PI/2;e.preventDefault()}
 });
 addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouse.down=false});
-function stick(id,cb){let el=$(id),k=el.querySelector('.knob'),on=false,cx=0,cy=0,R=56;function moveIt(e){let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=Math.min(1,l/(R*.75));if(l){dx=dx/l*m;dy=dy/l*m}k.style.transform=`translate(${dx*R*.6}px,${dy*R*.6}px)`;cb(dx,dy)}el.addEventListener('pointerdown',e=>{e.preventDefault();on=true;el.setPointerCapture(e.pointerId);let r=el.getBoundingClientRect();R=r.width/2;cx=r.left+r.width/2;cy=r.top+r.height/2;moveIt(e)});el.addEventListener('pointermove',e=>{if(on){e.preventDefault();moveIt(e)}});function end(){on=false;k.style.transform='';cb(0,0)}el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
+function stick(id,cb){let el=$(id),k=el.querySelector('.knob'),pointer=null,cx=0,cy=0,R=56;function moveIt(e){let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=Math.min(1,l/(R*.75));if(l){dx=dx/l*m;dy=dy/l*m}k.style.transform=`translate(${dx*R*.6}px,${dy*R*.6}px)`;cb(dx,dy)}el.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);let r=el.getBoundingClientRect();R=r.width/2;cx=r.left+r.width/2;cy=r.top+r.height/2;moveIt(e)});el.addEventListener('pointermove',e=>{if(e.pointerId===pointer){e.preventDefault();moveIt(e)}});function end(e){if(e.pointerId!==pointer)return;pointer=null;k.style.transform='';cb(0,0)}el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);el.addEventListener('lostpointercapture',end);addEventListener('blur',()=>{if(pointer!==null){pointer=null;k.style.transform='';cb(0,0)}})}
 stick('leftPad',(x,y)=>move={x,y});stick('rightPad',(x,y)=>{aim={x,y};if(Math.hypot(x,y)>.2)fire()});$('divineBtn').onclick=divineCall;const syncSet=()=>{const lg=$('lgName');if(lg){const sk=(SKINS[skinIdx]||SKINS[0]);lg.textContent=sk.n};
  $('autoBtn').textContent='AUTO-AIM: '+(autoAim?'ON':'OFF');$('hapBtn').textContent='HAPTICS: '+(haptics?'ON':'OFF');$('musBtn').textContent='MUSIC: '+(A.on?'ON':'OFF');$('mantBtn').textContent='SPOKEN MANTRA: '+(A.vo?'ON':'OFF')};
 /* If the frame loop is paused with no overlay on screen, the player has no way
@@ -4554,9 +4587,11 @@ $('pauseMainMenu').onclick=function(){
 };
 $('camBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(mp.on&&mp.mode==='online'){mpViewCycle();mpShowCam()}});
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});$('resumeBtn').onclick=togglePause;$('ultBtn').addEventListener('pointerdown',e=>{e.preventDefault();ultimate()});
-const seen={},saveQ=()=>{try{localStorage.setItem('astraSet',JSON.stringify({vol,perf,lefty:document.body.classList.contains('lefty'),auto:autoAim,hap:haptics}))}catch(e){}};
-function syncQ(){$('lefBtn').textContent='LEFT-HANDED: '+(document.body.classList.contains('lefty')?'ON':'OFF');$('perfBtn').textContent='LOW EFFECTS: '+(perf?'ON':'OFF');$('volR').value=Math.round(vol*100)}
-try{const q=JSON.parse(localStorage.getItem('astraSet')||'{}');if(q.vol!=null)vol=q.vol;if(q.perf){perf=true;resize()}if(q.lefty)document.body.classList.add('lefty');if(q.auto!=null)autoAim=q.auto;if(q.hap!=null)haptics=q.hap}catch(e){}
+let reduceMotion=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const seen={},saveQ=()=>{try{localStorage.setItem('astraSet',JSON.stringify({vol,perf,reduceMotion,lefty:document.body.classList.contains('lefty'),auto:autoAim,hap:haptics}))}catch(e){}};
+function syncQ(){$('lefBtn').textContent='LEFT-HANDED: '+(document.body.classList.contains('lefty')?'ON':'OFF');$('perfBtn').textContent='LOW EFFECTS: '+(perf?'ON':'OFF');$('motionBtn').textContent='SCREEN SHAKE: '+(reduceMotion?'OFF':'ON');$('motionBtn').setAttribute('aria-pressed',String(!reduceMotion));$('volR').value=Math.round(vol*100)}
+try{const q=JSON.parse(localStorage.getItem('astraSet')||'{}');if(q.vol!=null)vol=q.vol;if(q.perf){perf=true;resize()}if(q.lefty)document.body.classList.add('lefty');if(q.auto!=null)autoAim=q.auto;if(q.hap!=null)haptics=q.hap;if(q.reduceMotion!=null)reduceMotion=!!q.reduceMotion}catch(e){}
+$('motionBtn').onclick=()=>{reduceMotion=!reduceMotion;syncQ();saveQ()};
 $('volR').oninput=e=>{vol=+e.target.value/100;saveQ()};$('lefBtn').onclick=()=>{document.body.classList.toggle('lefty');syncQ();saveQ()};$('perfBtn').onclick=()=>{perf=!perf;embers.length=0;resize();syncQ();saveQ()};
 if(!document.documentElement.requestFullscreen)$('fsBtn').style.display='none';$('fsBtn').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 $('autoBtn').addEventListener('click',saveQ);$('hapBtn').addEventListener('click',saveQ);

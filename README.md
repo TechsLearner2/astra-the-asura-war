@@ -1,6 +1,6 @@
 # ASTRA · The Asura War
 
-This folder contains the complete tracked ASTRA game files exported from the original repository. The latest game is `index.html`; the numbered HTML files are historical versions. `astra-audio.js` and `peerjs.min.js` must remain next to `index.html`.
+This folder contains the complete tracked ASTRA game files exported from the original repository. The current game is `index.html`; `astra-audio.js`, `peerjs.min.js`, and `assets/bosses/` must remain alongside it.
 
 ## Move to a new GitHub repository
 
@@ -15,4 +15,4 @@ You can also run `python3 -m http.server 8000` here and visit `http://localhost:
 - GitHub Pages publishes files but does not provide account authentication by itself. GitHub account sign-in still requires the OAuth setup described in `SETUP-ACCOUNT.md`, including configuration for the new site. No credentials are included.
 - Online co-op and race use PeerJS; real internet connectivity was not verified in the export environment.
 - Run `sh lint.sh` for the syntax and strict-mode checks (requires Node.js and network access to npm).
-- `split/` is an additional copy; the root `index.html` is the game entry point.
+- `split/` is an older additional copy; the root `index.html` is the current game entry point.

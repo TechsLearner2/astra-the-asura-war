@@ -13,7 +13,7 @@ set -e
 cd "$(dirname "$0")"
 python3 - <<'PY'
 import re
-s=open('ASTRA_The_Asura_War_v7.html',encoding='utf-8').read()
+s=open('index.html',encoding='utf-8').read()
 blocks=re.findall(r'<script>(.*?)</script>',s,re.S)
 open('/tmp/astra-main.js','w').write(blocks[-1])
 open('/tmp/astra-guard.js','w').write(blocks[0])

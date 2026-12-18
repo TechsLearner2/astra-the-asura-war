@@ -1,14 +1,11 @@
 const fs=require('fs');
 const sig=fs.readFileSync('/tmp/art/sigils.js','utf8');
-const bos=fs.readFileSync('/tmp/art/boss.js','utf8');
 
 // ---- pull out the pieces verbatim, then compact ----
 let sigBody=sig.slice(sig.indexOf('const D={'),sig.indexOf('const names=Object.keys(SIG)'));
 // the palette lives in sigils.js as D; rename it so it can't collide with the
 // game's own identifiers, and keep the reference name the bodies use.
 sigBody=sigBody.replace('const D={','const DEVPAL={').replace(/([^A-Za-z_.])D\./g,'$1DEVPAL.');
-const helperStart=bos.indexOf('function trunk(');
-const bossBody=bos.slice(helperStart,bos.indexOf('function sheet()'));
 
 function compact(s){
   // Correct order:
@@ -43,8 +40,7 @@ function ARTX(c){
  const _tint=(h,f)=>{const[r,g,b]=_hex(h);return _rgb(r+(255-r)*f,g+(255-g)*f,b+(255-b)*f)};
  const TAU=Math.PI*2;
 ${compact(sigBody)}
-${compact(bossBody)}
- return {SIG,BOSS,DEVPAL};
+ return {SIG,DEVPAL};
 }`;
 fs.writeFileSync('/tmp/art/module.js',MODULE);
 console.log('module bytes:',MODULE.length,'=',Math.round(MODULE.length/1024),'KB');

@@ -2,12 +2,12 @@
 // as the game does: one instance bound to the render context, one per sigil.
 const fs=require('fs'),path=require('path');
 const L=require(path.join(__dirname,'lib.js'));
-const html=fs.readFileSync(path.join(__dirname,'..','ASTRA_The_Asura_War_v7.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 
 const a=html.indexOf('function ARTX(c){');
 if(a<0){ console.log('FACTORY NOT FOUND IN FILE'); process.exit(1) }
-// find the matching close: the factory ends with 'return {SIG,BOSS,DEVPAL};}'  then newline
-const endMark='return {SIG,BOSS,DEVPAL};\n}';
+// find the matching close: the factory ends with 'return {SIG,DEVPAL};}'  then newline
+const endMark='return {SIG,DEVPAL};\n}';
 const b=html.indexOf(endMark,a);
 if(b<0){ console.log('FACTORY END NOT FOUND'); process.exit(1) }
 const src=html.slice(a,b+endMark.length);
@@ -37,22 +37,7 @@ keys.forEach((k,i)=>{
   g.fillStyle='#e8d7a8';g.font='bold 12px sans-serif';g.textAlign='center';
   g.fillText(k.toUpperCase(),x+89,y+196);
 });
-// --- boss path, mirroring the hook ---
-const PAL={KHARA:['#c05a40','#6a241a'],KUMBHAKARNA:['#a0604a','#5a2a1e'],
-           MAHISHASURA:['#b0683a','#5a2e16'],SIMHIKA:['#5a4a7a','#241a3a']};
-const bnames=Object.keys(probe.BOSS);
-bnames.forEach((n,i)=>{
-  const t=L.mk(280,320);const bg=t.A.ctx;
-  bg.fillStyle='#12101a';bg.fillRect(0,0,280,320);
-  bg.save();bg.translate(140,310);bg.scale(2.15,2.15);bg.lineCap='round';bg.lineJoin='round';
-  const art=ARTX(bg);
-  try{art.BOSS[n](...PAL[n])}catch(e){console.log('  BOSS FAIL',n,e.message);fails++}
-  bg.restore();
-  g.drawImage(t.cv,i*290+16,455,215,200);
-  g.fillStyle='#e8d7a8';g.font='bold 12px sans-serif';g.textAlign='center';
-  g.fillText(n,i*290+123,672);
-});
-console.log('sigils:',keys.length,'bosses:',bnames.length,'failures:',fails);
+console.log('sigils:',keys.length,'failures:',fails);
 const outDir=path.join(__dirname,'..','..','render');
 try{fs.mkdirSync(outDir,{recursive:true})}catch(e){}
 out.cv.toFile(path.join(outDir,'e2e.png')).then(()=>console.log('E2E RENDER OK'),e=>console.log('ERR',e.message));
